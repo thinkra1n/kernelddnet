@@ -13,20 +13,25 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Checkout official ddnet-libs
+        uses: actions/checkout@v4
+        with:
+          repository: ddnet/ddnet-libs
+          path: temp-libs
+
       - name: Fix missing libs and checksum file
         shell: pwsh
         run: |
           if (!(Test-Path "cmake/checksummed_extra.txt")) {
             New-Item -ItemType File -Path "cmake/checksummed_extra.txt" -Force
           }
-          git clone --depth 1 https://github.com temp-libs
-          Copy-Item -Path "temp-libs/curl/windows/lib64/*" -Destination "ddnet-libs/curl/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
-          Copy-Item -Path "temp-libs/ffmpeg/windows/lib64/*" -Destination "ddnet-libs/ffmpeg/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
-          Copy-Item -Path "temp-libs/freetype/windows/lib64/*" -Destination "ddnet-libs/freetype/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
-          Copy-Item -Path "temp-libs/opus/windows/lib64/*" -Destination "ddnet-libs/opus/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
-          Copy-Item -Path "temp-libs/png/windows/lib64/*" -Destination "ddnet-libs/png/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
-          Copy-Item -Path "temp-libs/sdl/windows/lib64/*" -Destination "ddnet-libs/sdl/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
-          Copy-Item -Path "temp-libs/sqlite3/windows/lib64/*" -Destination "ddnet-libs/sqlite3/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
+          $libs = @("curl", "ffmpeg", "freetype", "opus", "png", "sdl", "sqlite3")
+          foreach ($lib in $libs) {
+            if (Test-Path "temp-libs/$lib/windows/lib64") {
+              New-Item -ItemType Directory -Path "ddnet-libs/$lib/windows/lib64" -Force | Out-Null
+              Copy-Item -Path "temp-libs/$lib/windows/lib64/*" -Destination "ddnet-libs/$lib/windows/lib64/" -Recurse -Force
+            }
+          }
           Remove-Item -Recurse -Force temp-libs
 
       - name: Install Rust
