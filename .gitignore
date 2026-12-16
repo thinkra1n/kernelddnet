@@ -110,7 +110,6 @@ tags
 *.a
 *.cmd
 *.csv
-*.dll
 *.dmg
 *.dtb
 *.dylib
