@@ -1,0 +1,36 @@
+name: Build DDNet Windows
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build client
+        run: cmake --build build --config Release -j 4
+
+      - name: Package build
+        run: |
+          mkdir release
+          xcopy /E /I /Y data release\data
+          copy build\Release\*.exe release\
+          copy build\Release\*.dll release\
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DDNet-Client-Windows
+          path: release/
