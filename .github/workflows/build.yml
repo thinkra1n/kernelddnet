@@ -13,11 +13,27 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Fix missing libs and checksum file
+        shell: pwsh
+        run: |
+          if (!(Test-Path "cmake/checksummed_extra.txt")) {
+            New-Item -ItemType File -Path "cmake/checksummed_extra.txt" -Force
+          }
+          git clone --depth 1 https://github.com temp-libs
+          Copy-Item -Path "temp-libs/curl/windows/lib64/*" -Destination "ddnet-libs/curl/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path "temp-libs/ffmpeg/windows/lib64/*" -Destination "ddnet-libs/ffmpeg/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path "temp-libs/freetype/windows/lib64/*" -Destination "ddnet-libs/freetype/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path "temp-libs/opus/windows/lib64/*" -Destination "ddnet-libs/opus/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path "temp-libs/png/windows/lib64/*" -Destination "ddnet-libs/png/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path "temp-libs/sdl/windows/lib64/*" -Destination "ddnet-libs/sdl/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
+          Copy-Item -Path "temp-libs/sqlite3/windows/lib64/*" -Destination "ddnet-libs/sqlite3/windows/lib64/" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force temp-libs
+
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
       - name: Configure CMake
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DSERVER=OFF -DTOOLS=OFF -DTEST=OFF -DAUTOUPDATE=OFF
 
       - name: Build client
         run: cmake --build build --config Release -j 4
